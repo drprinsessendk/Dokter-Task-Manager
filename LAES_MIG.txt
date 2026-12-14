@@ -1,0 +1,130 @@
+DOKTER TASK MANAGER — RUST NATIVE v0.6.8 TEST
+========================================
+Ny separat eksperimentel version til Windows 10/11 x64. Ingen ændring af Windows Jobliste.
+
+Start: installér Rustup (stable MSVC) og Windows C++ Build Tools, udpak og kør
+Start_Dokter_RUST_TEST.bat. Bygger Dokter Task manager.exe.
+Cargo henter afhængigheder første gang. Kør cargo test --target x86_64-pc-windows-msvc
+for backend-tests. Windows-build workflow er med i .github/workflows.
+
+Ændret efter PDF: egui/eframe/glow/image fjernet. Native Win32, GDI og virtuel
+ListView med LVS_OWNERDATA, LVS_EX_DOUBLEBUFFER og LVS_SHAREIMAGELISTS.
+SHGetFileInfoW henter indeks i Windows' fælles ikonliste. Der caches kun indeks
+og filstier (ikke billedteksturer). GDI-grafer bruger midlertidig double buffer.
+CPU/RAM: NtQuerySystemInformation, GetSystemTimes, GlobalMemoryStatusEx.
+Genbrugt aligned buffer, procesrækker byttes mellem sampler, mailbox og UI.
+Stack-baseret UTF-16 formattering ved LVN_GETDISPINFO. Ingen snapshot.clone().
+PDH til GPU/disk/netværk; GPU navne kobles med DXGI LUID. SCM til tjenester.
+WMI kun ved første eller manuel hardwarescan. Eksisterende hardwareinventar,
+startprogrammer, brugere og proceshandlinger er videreført fra v0.5.
+
+Begrænsninger: Dette er en port af UI'et, ikke en pixelidentisk kopi.
+Native liste, scrollbars og dialoger kan se anderledes ud. Ikke alle tidligere
+visuelle detaljer og handlingsdialoger er portet: ny opgave bruger filvælger
+uden argumenter; CPU-affinitet har kun alle/CPU0; sortering er kun fuldt
+implementeret på de almindelige proceskolonner. Statusikoner og detaljerede
+oversigtskort kan afvige. Ingen fuld Windows-kompilering eller runtime-test i
+udviklingsmiljøet. Test på egen maskine. Ingen RAM/CPU-tal er målt.
+NtQuerySystemInformation layout er Windows x64-specifikt, og kan ændre sig.
+GetSystemTimes samlet CPU gælder kun én processorgruppe; ukendte data vises —.
+PDH kræver aktive tællere og kan have opvarmningsperiode. DWM/theming kan variere.
+WMI og DXGI kan stadig have egen hukommelsesomkostning. 5–15 MB er et mål,
+ikke en garanti. Brug Jobliste til at sammenligne privat working set efter 60 sek.
+
+Sikkerhed: ingen automatisk procesafslutning eller opstart. Bekræft handlinger.
+Procesidentitet verificeres via oprettelsestid før handling. Ændringer kræver
+muligvis administratorrettigheder. Test med ufarlige processer først.
+
+Rettelse i v0.6.1: HIMAGELIST fra windows-sys 0.59 er isize.
+Kontroll af gyldigt handle bruger nu sysicons != 0 i stedet for is_null().
+Ingen andre funktionsaendringer. Ikke kompileret i udviklingsmiljoeet.
+
+Nyt i v0.6.4: Originalt lilla/orange logo i sidemenuen, tegnet direkte fra en 64 x 64 BGRA-bitmap med GDI. Det originale ICO er bevaret. Ingen nye runtime-afhaengigheder. Ikke kompileret eller funktionstestet paa Windows.
+
+
+Nyt i v0.6.4:
+- Mørkere og mere diskret række-markering i proceslisten.
+- Den lyse lilla baggrund bag markeret tekst er fjernet.
+- Valgte rækker er stadig synlige, men passer bedre til det mørke tema.
+
+
+Nyt i v0.6.4:
+- Proceslistens header er nu custom-drawnet i mørk lilla stil.
+- Kolonneoverskrifter matcher referencebilledet bedre.
+- Sorteringspilen tegnes direkte i headeren.
+- Skillelinjer og farver i headeren er gjort mere ensartede.
+
+Nyt i v0.6.6:
+- Rettet tre syntaksfejl i sorteringspilens POINT-felter.
+- Rettet to HWND-nulkontroller til is_null(); HIMAGELIST bevarer != 0.
+- ListView videresender kun headerens NM_CUSTOMDRAW, og sorteringspilen følger retningen.
+- Versionsnummer opdateret i Cargo og manifest.
+- Ikke kompileret eller funktionstestet paa Windows.
+
+
+Nyt i v0.6.6:
+- Flade, centrerede vinduesikoner tegnet med GDI.
+- Lilla hover for minimer/maksimer, roed for luk.
+- Gendan-ikon ved maksimering.
+- Ingen nye afhaengigheder.
+- Ikke kompileret eller funktionstestet paa Windows.
+
+
+Nyt i v0.6.8:
+- Originale lilla og orange hardware-linjeikoner under Ydeevne.
+- CPU og bundkort bruger chipikon; GPU, RAM, lager og netværk har egne ikoner.
+- Tegnes med Win32/GDI uden nye afhængigheder.
+- Ikke kompileret eller funktionstestet på Windows her.
+
+Nyt i v0.6.8:
+- Processer viser Privat RAM (WorkingSetPrivateSize) som standard. Det er fysisk privat RAM, ikke Private Bytes.
+- Knappen RAM: Privat / Working Set skifter mellem målemetoderne. Værdi, sortering, kolonneoverskrift og bjælke følger valget.
+- Detaljer viser Working Set, Private Bytes og Privat RAM (sidst i tabellen). Rul vandret om nødvendigt.
+- Apphistorik og Brugere bevarer Working Set og har tydeligere kolonnenavne.
+- CPU pr. proces beregnes ud fra den målte samlede CPU-tid i samme måleinterval på systemer med én processorgruppe; tidsbaseret reserveberegning ellers.
+- Ingen ekstra afhængigheder, WMI-kald eller proceshandles til RAM-målingen.
+- Windows Jobliste kan gruppere processer, anvende active private working set og måle på andre tidspunkter. Identiske tal kan derfor ikke garanteres. Sammenlign samme PID under Detaljer.
+- Rust/Windows-kompilering og runtime-test ikke udført i udviklingsmiljøet. Nye enhedstests kan køres med cargo test --target x86_64-pc-windows-msvc på Windows.
+
+
+Nyt i v0.6.10 – oprydning i compileradvarsler:
+- Fjernet ubrugte model-felter, hjælpefunktioner og ældre Toolhelp/PSAPI-deklarationer.
+- Fjernet overflødig formatering af ikke-viste GPU- og netværksdetaljer.
+- Systemikonlisten er stadig tilknyttet ListView med LVS_SHAREIMAGELISTS; kun det ubrugte felt er fjernet.
+- Startprogrammers registreringsdatabase-logik og RAM/CPU-målinger er uændrede.
+- Ingen globale allow(dead_code) eller andre skjulte advarsler.
+- Statisk kontrolleret; Windows-build og funktionstest er ikke udført i udviklingsmiljøet.
+
+
+Nyt i v0.6.10:
+- Teksten under logoet er ændret fra versionslinjen til "Build in Rust".
+
+
+Nyt i v0.6.10:
+- Teksten under logoet er ændret fra "Build in Rust" til "Made in Rust".
+
+Rettelse i v0.6.10: Cargo-versionen bruger nu gyldig SemVer (0.6.10). Made in Rust er bevaret.
+
+
+Nyt i v0.6.11:
+- EXE-fil, vinduestitel og Windows-filbeskrivelse hedder nu Dokter Task manager (EXE med filendelsen .exe).
+- Versionsnummeret bevares i build og filmetadata.
+- Start den nye version i sin egen mappe. Luk den gamle version først.
+
+
+Nyt i v0.6.12: Valgfri integration med Windows Jobliste
+1. Byg programmet normalt med Start_Dokter_RUST_TEST.bat. Luk Dokter.
+2. Højreklik Brug_Dokter_som_Jobliste.bat og vælg Kør som administrator. Skriv YES.
+3. Luk eventuelle åbne Jobliste-vinduer. Ctrl+Shift+Esc bør nu åbne Dokter.
+4. Gendan med Gendan_Windows_Jobliste.bat som administrator. Den findes også i Program Files\Dokter Task Manager Native.
+Dette ændrer én Debugger-værdi i Windows' 64-bit IFEO-registreringsdatabase for taskmgr.exe, for alle brugere. Ingen systemfiler ændres. En eksisterende fremmed omdirigering overskrives ikke. Ved opdatering skal du lukke den installerede Dokter, bygge den nye version og køre integrationsfilen igen. Gendan inden du sletter installationsmappen. Gendannelse fjerner kun vores Debugger-værdi og beholder de installerede filer.
+PowerShells ExecutionPolicy Bypass gælder kun scriptprocessen; ingen permanent politikændring.
+Ikke funktionstestet på Windows.
+
+Nyt i v0.6.13: Rettelse til genaktivering efter gendannelse.
+- File.Replace bruger en gyldig, unik backupsti i installationsmappen, ikke $null.
+- Identiske filer springes over (SHA256).
+- Fejl ved kopiering viser filnavn, og en eventuel backup bevares ved fejl.
+- Registreringsdatabasen opdateres fortsat først, når filinstallationen er færdig.
+- Har du allerede bygget v0.6.12, kan du nøjes med at erstatte Jobliste_Integration.ps1 i den gamle byggemappe og køre Brug_Dokter_som_Jobliste.bat som administrator.
+- Ikke funktionstestet på Windows.

@@ -1,0 +1,19 @@
+[package]
+name = "dokter-task-manager"
+version = "0.6.13"
+edition = "2021"
+
+[target.'cfg(windows)'.dependencies]
+wmi = "=0.18.4"
+winreg = "0.55"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+windows = { version = "=0.62.2", features = ["Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_Foundation"] }
+windows-sys = { version = "=0.59.0", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging", "Win32_UI_Controls", "Win32_UI_Controls_Dialogs", "Win32_UI_Shell", "Win32_UI_Input_KeyboardAndMouse"] }
+
+[build-dependencies]
+winres = "0.1"
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = "s"
