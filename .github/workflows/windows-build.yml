@@ -1,0 +1,34 @@
+name: Windows Rust test build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/**'
+      - 'assets/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'build.rs'
+      - '.github/workflows/windows-build.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify required source and assets
+        shell: pwsh
+        run: |
+          $required = @('src/main.rs','src/model.rs','src/backend.rs','src/backend/native.rs','src/backend/pdh.rs','src/backend/win.rs','src/ui.rs','assets/logo.ico','assets/logo_sidebar.bgra')
+          $missing = @($required | Where-Object { -not (Test-Path $_) })
+          if ($missing.Count -gt 0) { throw "Missing project files: $($missing -join ', ')" }
+      - run: rustup toolchain install stable --profile minimal
+      - run: rustup target add x86_64-pc-windows-msvc --toolchain stable
+      - run: cargo +stable check --target x86_64-pc-windows-msvc
+      - run: cargo +stable test --target x86_64-pc-windows-msvc
+      - run: cargo +stable build --release --target x86_64-pc-windows-msvc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DokterTaskManager-Rust-TEST
+          path: target/x86_64-pc-windows-msvc/release/dokter-task-manager.exe
+          if-no-files-found: error
