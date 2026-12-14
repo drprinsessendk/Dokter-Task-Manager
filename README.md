@@ -23,7 +23,7 @@ The native version uses Win32 controls and GDI rendering instead of a browser-ba
 In the following user-provided screenshot, Dokter Task Manager reports **10.6 MB** of memory usage compared with **77.8 MB** for Windows Task Manager (`Taskmgr`).
 
 <div align="center">
-  <img src="assets/memory-comparison.webp" alt="Taskmgr: 0.1% CPU and 77.8 MB displayed RAM; Dokter Task Manager: 0.0% CPU and 10.6 MB displayed RAM" width="933" />
+  <img src="assets/memory-comparison.png" alt="Taskmgr: 0.1% CPU and 77.8 MB displayed RAM; Dokter Task Manager: 0.0% CPU and 10.6 MB displayed RAM" width="933" />
 </div>
 
 | Application | Displayed RAM | Displayed CPU |
